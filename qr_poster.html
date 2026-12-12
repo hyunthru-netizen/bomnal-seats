@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>좌석 현황 QR 안내</title>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Nanum+Brush+Script&display=swap" rel="stylesheet">
+<style>
+@page{size:A4;margin:0}
+:root{--navy:#111a2e;--navy2:#18233b;--gold:#c9a24c;--gold2:#e2c77e;--cream:#f4ecd8;--mute:#a7aebd}
+*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+html,body{margin:0;background:#d9d6cf}
+body{font-family:"Gowun Batang","Malgun Gothic",serif}
+.page{width:210mm;height:297mm;margin:0 auto;background:var(--navy);color:var(--cream);position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;padding:17mm 18mm 14mm}
+.frame{position:absolute;inset:8mm;border:1.2mm solid var(--gold);border-radius:6mm;pointer-events:none}
+.frame::after{content:"";position:absolute;inset:2.2mm;border:.4mm solid rgba(201,162,76,.6);border-radius:4.5mm}
+.logo{width:26mm;height:26mm;border-radius:50%}
+.small{margin-top:3mm;font-size:12pt;letter-spacing:.5em;color:var(--gold);padding-left:.5em}
+.brand{font-family:"Nanum Brush Script",cursive;font-size:46pt;line-height:1;color:var(--gold2);margin-top:2mm}
+.line{width:60mm;height:.5mm;background:var(--gold);margin:4mm 0 5mm;opacity:.7}
+h1{margin:0;font-size:27pt;font-weight:700;letter-spacing:-.01em;text-align:center}
+h1 em{font-style:normal;color:var(--gold2)}
+.sub{margin-top:3mm;font-size:13pt;color:var(--mute);text-align:center}
+.qrbox{margin-top:7mm;background:#fff;border-radius:6mm;padding:6mm;border:1.2mm solid var(--gold);position:relative}
+.qrbox img.qr{display:block;width:70mm;height:70mm}
+.qrbox img.mid{position:absolute;left:50%;top:50%;width:15mm;height:15mm;transform:translate(-50%,-50%);border-radius:50%;border:1.6mm solid #fff;background:#fff}
+.scan{margin-top:5mm;font-size:16pt;font-weight:700;color:var(--gold2)}
+ul{list-style:none;padding:0;margin:5mm 0 0;font-size:13pt;line-height:1.75}
+li::before{content:"✦ ";color:var(--gold)}
+.url{position:absolute;bottom:13mm;font-size:10pt;color:var(--mute);letter-spacing:.02em}
+@media screen{body{padding:0}.page{box-shadow:0 4px 20px rgba(0,0,0,.25)}}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="frame"></div>
+  <img class="logo" src="logo_round.png" alt="봄날의서재 로고">
+  <div class="small">감성스터디카페</div>
+  <div class="brand">봄날의서재</div>
+  <div class="line"></div>
+  <h1>지금 <em>빈자리</em>, 휴대폰으로<br>바로 확인하세요</h1>
+  <div class="sub">일산백마학원가점 실시간 좌석 현황</div>
+  <div class="qrbox"><img class="qr" src="qr.svg" alt="좌석 현황 QR코드"><img class="mid" src="logo_round.png" alt=""></div>
+  <div class="scan">휴대폰 카메라로 QR을 비춰 주세요</div>
+  <ul>
+    <li>자유실 · 집중실 남은 좌석 수</li>
+    <li>배치도에서 빈자리 한눈에</li>
+    <li>2시간 안에 비는 좌석은 남은 시간까지</li>
+  </ul>
+  <div class="url">hyunthru-netizen.github.io/bomnal-seats</div>
+</div>
+</body>
+</html>

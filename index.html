@@ -46,9 +46,26 @@ svg{width:100%;height:auto;display:block}
 .lu{background:var(--used);border-color:var(--used)!important}
 .note{font-size:12px;color:var(--mute);margin-top:14px;line-height:1.6;text-align:center}
 .warn{display:none;border:1px solid var(--gold);color:var(--gold2);border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:12px}
+/* 넘겨 보기: 1쪽 좌석 현황 → 2~5쪽 매장 안내 사진 (2026-12-12) */
+html,body{height:100%;overflow:hidden}
+.slides{display:flex;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none}
+.slides::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;height:100%;overflow-y:auto;scroll-snap-align:start;scroll-snap-stop:always;padding-bottom:64px}
+.slide.pic{display:flex;justify-content:center;align-items:flex-start;padding:16px 16px 72px}
+.slide.pic img{width:100%;max-width:760px;height:auto;border-radius:12px;border:1px solid rgba(201,162,76,.4);display:block}
+.pager{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(17,26,46,.94);border-top:1px solid rgba(201,162,76,.35)}
+.pager button{background:none;border:1px solid rgba(201,162,76,.55);color:var(--gold2);border-radius:999px;font:inherit;font-size:13px;padding:6px 12px;cursor:pointer}
+.pager button:disabled{opacity:.3;cursor:default}
+.dots{display:flex;gap:7px}
+.dots i{width:8px;height:8px;border-radius:50%;background:var(--used);cursor:pointer}
+.dots i.on{background:var(--gold);width:22px;border-radius:4px}
+.plabel{font-size:12px;color:var(--mute);min-width:64px;text-align:center}
+.hint{text-align:center;font-size:13px;color:var(--gold);margin-top:10px}
 </style>
 </head>
 <body>
+<div class="slides" id="slides">
+<section class="slide">
 <main>
 <header>
   <img src="logo_round.png" alt="봄날의서재 로고">
@@ -63,7 +80,15 @@ svg{width:100%;height:auto;display:block}
 <div class="map"><svg id="map" viewBox="0 0 1116 884" role="img" aria-label="좌석 배치도"></svg>
 <div class="legend"><span><i class="lf"></i>빈 좌석</span><span><i class="lu"></i>사용 중</span><span><i class="ls"></i>2시간 안에 비는 좌석(남은 시간)</span></div></div>
 <p class="note">몇 분마다 자동으로 새로 고칩니다. 실제 현황과 몇 분 차이가 날 수 있어요.</p>
+<p class="hint">옆으로 넘기면 매장 소개 · 이용권 · 이벤트 안내가 있어요 ›</p>
 </main>
+</section>
+<section class="slide pic"><img src="page1.jpg" alt="봄날의서재 일산백마학원가점 매장 소개" loading="lazy"></section>
+<section class="slide pic"><img src="page2.jpg" alt="이용권 비교 안내" loading="lazy"></section>
+<section class="slide pic"><img src="page3.jpg" alt="영수증 인증 리뷰 이벤트" loading="lazy"></section>
+<section class="slide pic"><img src="page4.jpg" alt="27년 맞이 기간연장 이벤트" loading="lazy"></section>
+</div>
+<nav class="pager"><button id="prev" aria-label="이전 화면">‹ 이전</button><div class="dots" id="dots"></div><span class="plabel" id="plabel"></span><button id="next" aria-label="다음 화면">다음 ›</button></nav>
 <script>
 // 픽코 좌석 배치(좌석번호: x, y) — 관리자석 45~54 제외
 const L={1:[936,181],2:[851,181],3:[766,181],4:[682,181],5:[597,181],6:[511,181],7:[937,265],8:[853,266],9:[768,266],10:[682,264],11:[597,264],12:[511,265],13:[425,265],14:[1029,448],15:[853,449],16:[769,448],17:[600,449],18:[516,449],19:[310,448],20:[223,448],21:[11,449],22:[32,361],23:[55,275],24:[85,191],25:[174,129],26:[263,77],27:[350,42],28:[439,26],29:[527,17],30:[612,10],31:[766,9],32:[852,9],33:[943,9],34:[1029,9],35:[549,589],36:[416,589],37:[278,588],38:[143,589],39:[8,590],40:[548,794],41:[413,795],42:[278,794],43:[141,795],44:[9,794]};
@@ -95,6 +120,14 @@ async function load(){
     document.getElementById('warn').style.display=(!d.ok||age>40)?'block':'none';
   }catch(e){document.getElementById('upd').textContent='좌석 정보를 불러오지 못했습니다. 잠시 후 다시 열어 주세요.'}
 }
+// 넘겨 보기
+const SL=document.getElementById('slides'),PN=['좌석 현황','매장 소개','이용권 안내','리뷰 이벤트','기간연장 이벤트'];
+const DOTS=document.getElementById('dots');PN.forEach((_,i)=>{const d=document.createElement('i');d.title=PN[i];d.onclick=()=>go(i);DOTS.appendChild(d)});
+function cur(){return Math.round(SL.scrollLeft/SL.clientWidth)}
+function go(i){i=Math.max(0,Math.min(PN.length-1,i));SL.scrollTo({left:i*SL.clientWidth,behavior:'smooth'})}
+function mark(){const c=cur();[...DOTS.children].forEach((d,i)=>d.className=i===c?'on':'');document.getElementById('plabel').textContent=PN[c];document.getElementById('prev').disabled=c===0;document.getElementById('next').disabled=c===PN.length-1}
+document.getElementById('prev').onclick=()=>go(cur()-1);document.getElementById('next').onclick=()=>go(cur()+1);
+SL.addEventListener('scroll',()=>requestAnimationFrame(mark));document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(cur()+1);if(e.key==='ArrowLeft')go(cur()-1)});mark();
 let LAST=new Set();load();setInterval(load,60000);setInterval(()=>draw(LAST),20000);
 </script>
 </body>
