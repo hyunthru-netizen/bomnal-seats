@@ -36,6 +36,10 @@ svg{width:100%;height:auto;display:block}
 .seat text{font-size:28px;font-weight:700;text-anchor:middle;dominant-baseline:central;font-family:"Gowun Batang",serif}
 .seat.free text{fill:var(--gold2)}
 .seat.used text{fill:var(--usedtx)}
+.seat.soon rect{fill:var(--used);stroke:var(--gold2);stroke-dasharray:8 6}
+.seat.soon text.n{fill:var(--cream);font-size:24px}
+.seat text.left{font-size:22px;font-weight:700;fill:var(--gold2)}
+.ls{background:var(--used);border-color:var(--gold2)!important;border-style:dashed!important}
 .legend{display:flex;gap:16px;font-size:13px;color:var(--mute);margin:12px 4px 2px}
 .legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:5px;border:2px solid}
 .lf{background:var(--navy3);border-color:var(--gold)!important}
@@ -57,7 +61,7 @@ svg{width:100%;height:auto;display:block}
   <div class="box"><div class="k">집중실 남은 좌석</div><div class="v" id="free2">-</div></div>
 </div>
 <div class="map"><svg id="map" viewBox="0 0 1116 884" role="img" aria-label="좌석 배치도"></svg>
-<div class="legend"><span><i class="lf"></i>빈 좌석</span><span><i class="lu"></i>사용 중</span></div></div>
+<div class="legend"><span><i class="lf"></i>빈 좌석</span><span><i class="lu"></i>사용 중</span><span><i class="ls"></i>2시간 안에 비는 좌석(남은 시간)</span></div></div>
 <p class="note">몇 분마다 자동으로 새로 고칩니다. 실제 현황과 몇 분 차이가 날 수 있어요.</p>
 </main>
 <script>
@@ -65,22 +69,25 @@ svg{width:100%;height:auto;display:block}
 const L={1:[936,181],2:[851,181],3:[766,181],4:[682,181],5:[597,181],6:[511,181],7:[937,265],8:[853,266],9:[768,266],10:[682,264],11:[597,264],12:[511,265],13:[425,265],14:[1029,448],15:[853,449],16:[769,448],17:[600,449],18:[516,449],19:[310,448],20:[223,448],21:[11,449],22:[32,361],23:[55,275],24:[85,191],25:[174,129],26:[263,77],27:[350,42],28:[439,26],29:[527,17],30:[612,10],31:[766,9],32:[852,9],33:[943,9],34:[1029,9],35:[549,589],36:[416,589],37:[278,588],38:[143,589],39:[8,590],40:[548,794],41:[413,795],42:[278,794],43:[141,795],44:[9,794]};
 const NS='http://www.w3.org/2000/svg';
 function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
-function draw(used){
+let ENDS={};
+function fmt(sec){return Math.ceil(sec/60)+'분'}
+function draw(used){const now=Date.now()/1000;
   const s=document.getElementById('map');s.innerHTML='';
   el('rect',{class:'room',x:3,y:2,width:1110,height:579,rx:14},s);
   el('rect',{class:'room',x:3,y:584,width:673,height:296,rx:14},s);
   el('text',{class:'rlabel',x:440,y:380},s).textContent='자유실';
   el('text',{class:'rlabel',x:300,y:735},s).textContent='집중실';
   for(const n in L){const [x,y]=L[n];const u=used.has(n);
-    const g=el('g',{class:'seat '+(u?'used':'free')},s);
+    const left=u&&ENDS[n]?ENDS[n]-now:null;const soon=left!==null&&left>0&&left<=7200;
+    const g=el('g',{class:'seat '+(u?'used':'free')+(soon?' soon':'')},s);
     el('rect',{x:x+3,y:y+3,width:74,height:74,rx:10},g);
-    el('text',{x:x+40,y:y+40},g).textContent=n;}
+    if(soon){el('text',{class:'n',x:x+40,y:y+27},g).textContent=n;el('text',{class:'left',x:x+40,y:y+57},g).textContent=fmt(left);}else el('text',{x:x+40,y:y+40},g).textContent=n;}
 }
 function count(used,a,b){let f=0;for(let i=a;i<=b;i++)if(!used.has(String(i)))f++;return f}
 async function load(){
   try{
     const r=await fetch('seats.json?t='+Date.now(),{cache:'no-store'});const d=await r.json();
-    const used=new Set((d.used||[]).map(String));draw(used);
+    const used=new Set((d.used||[]).map(String));ENDS=d.ends||{};LAST=used;draw(used);
     document.getElementById('free1').innerHTML=count(used,1,34)+'<small> / 34석</small>';
     document.getElementById('free2').innerHTML=count(used,35,44)+'<small> / 10석</small>';
     const t=new Date(d.checked);const age=(Date.now()-t)/60000;
@@ -88,7 +95,7 @@ async function load(){
     document.getElementById('warn').style.display=(!d.ok||age>40)?'block':'none';
   }catch(e){document.getElementById('upd').textContent='좌석 정보를 불러오지 못했습니다. 잠시 후 다시 열어 주세요.'}
 }
-load();setInterval(load,60000);
+let LAST=new Set();load();setInterval(load,60000);setInterval(()=>draw(LAST),20000);
 </script>
 </body>
 </html>
