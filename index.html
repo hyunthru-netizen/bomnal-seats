@@ -109,15 +109,20 @@ function draw(used){const now=Date.now()/1000;
     if(soon){el('text',{class:'n',x:x+40,y:y+27},g).textContent=n;el('text',{class:'left',x:x+40,y:y+57},g).textContent=fmt(left);}else el('text',{x:x+40,y:y+40},g).textContent=n;}
 }
 function count(used,a,b){let f=0;for(let i=a;i<=b;i++)if(!used.has(String(i)))f++;return f}
+// 12-13: 5분 안의 현황을 보이도록 GitHub API(data 가지)에서 바로 읽고, 안 되면 페이지 사본(seats.json)을 읽음
+async function getData(){
+  try{const r=await fetch('https://api.github.com/repos/hyunthru-netizen/bomnal-seats/contents/seats.json?ref=data&t='+Date.now(),{cache:'no-store'});if(r.ok){const j=await r.json();const b=Uint8Array.from(atob(j.content.replace(/\s/g,'')),c=>c.charCodeAt(0));return JSON.parse(new TextDecoder().decode(b))}}catch(e){}
+  const r=await fetch('seats.json?t='+Date.now(),{cache:'no-store'});return await r.json();
+}
 async function load(){
   try{
-    const r=await fetch('seats.json?t='+Date.now(),{cache:'no-store'});const d=await r.json();
+    const d=await getData();
     const used=new Set((d.used||[]).map(String));ENDS=d.ends||{};LAST=used;draw(used);
     document.getElementById('free1').innerHTML=count(used,1,34)+'<small> / 34석</small>';
     document.getElementById('free2').innerHTML=count(used,35,44)+'<small> / 10석</small>';
     const t=new Date(d.checked);const age=(Date.now()-t)/60000;
-    document.getElementById('upd').textContent='마지막 확인 '+t.toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
-    document.getElementById('warn').style.display=(!d.ok||age>40)?'block':'none';
+    document.getElementById('upd').textContent='마지막 확인 '+t.toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+(age<1?' (방금)':' ('+Math.round(age)+'분 전)');
+    document.getElementById('warn').style.display=(!d.ok||age>5)?'block':'none';
   }catch(e){document.getElementById('upd').textContent='좌석 정보를 불러오지 못했습니다. 잠시 후 다시 열어 주세요.'}
 }
 // 넘겨 보기
@@ -128,7 +133,7 @@ function go(i){i=Math.max(0,Math.min(PN.length-1,i));SL.scrollTo({left:i*SL.clie
 function mark(){const c=cur();[...DOTS.children].forEach((d,i)=>d.className=i===c?'on':'');document.getElementById('plabel').textContent=PN[c];document.getElementById('prev').disabled=c===0;document.getElementById('next').disabled=c===PN.length-1}
 document.getElementById('prev').onclick=()=>go(cur()-1);document.getElementById('next').onclick=()=>go(cur()+1);
 SL.addEventListener('scroll',()=>requestAnimationFrame(mark));document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(cur()+1);if(e.key==='ArrowLeft')go(cur()-1)});mark();
-let LAST=new Set();load();setInterval(load,60000);setInterval(()=>draw(LAST),20000);
+let LAST=new Set();load();setInterval(load,75000);setInterval(()=>draw(LAST),20000);
 </script>
 </body>
 </html>
